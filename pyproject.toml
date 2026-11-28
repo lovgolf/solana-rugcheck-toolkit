@@ -1,0 +1,18 @@
+[project]
+name = "solana-rugcheck-toolkit"
+version = "0.1.0"
+description = "Read-only scam-sign scorer for Solana tokens using public DexScreener and RugCheck data"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+rugcheck-toolkit = "rugcheck_toolkit.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["rugcheck_toolkit"]
