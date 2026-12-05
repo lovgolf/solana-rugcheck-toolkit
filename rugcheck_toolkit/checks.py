@@ -11,7 +11,10 @@ The default thresholds are conservative starting points, not tuned or proven num
 from dataclasses import dataclass, field, asdict
 from typing import List, Optional
 
+from . import safety
 from .sources import best_pair
+
+_LEVEL = {"ok": "ok", "warn": "warn", "risk": "bad", "n/a": "n/a"}
 
 
 @dataclass
@@ -156,11 +159,32 @@ def check_wash_trading(pair: Optional[dict], t: Thresholds, unique_traders_24h: 
     return out
 
 
+def safety_findings(rc: dict, mint_acct: Optional[dict] = None,
+                    limits: Optional["safety.Limits"] = None) -> List[Finding]:
+    """Mint authority, freeze authority, transfer fee, risky Token-2022 extensions and LP locked %.
+
+    Same logic as solana-token-safety-check; levels are mapped to this toolkit's names (risk -> bad).
+    """
+    lim = limits or safety.Limits()
+    rc = rc or {}
+    acct = mint_acct or {}
+    out = [safety.check_mint_authority(rc, acct), safety.check_freeze_authority(rc, acct),
+           safety.check_transfer_fee(rc, acct, lim), safety.check_extensions(acct, rc), safety.check_lp_locked(rc, lim)]
+    return [Finding(f.name, _LEVEL[f.level], f.detail, f.value) for f in out]
+
+
 def evaluate(mint: str, dex: dict, rc: dict, thresholds: Optional[Thresholds] = None,
-             unique_traders_24h: Optional[int] = None) -> Report:
-    """Score a token from already-fetched API responses. Pure function."""
+             unique_traders_24h: Optional[int] = None, mint_acct: Optional[dict] = None,
+             safety_checks: bool = True) -> Report:
+    """Score a token from already-fetched API responses. Pure function.
+
+    With safety_checks=True (default) the report also covers mint/freeze authority, transfer fee,
+    Token-2022 extensions and LP locked %. `mint_acct` is an optional parsed mint account from Solana RPC.
+    """
     t = thresholds or Thresholds()
     rep = Report(mint)
+    if safety_checks:
+        rep.findings.extend(safety_findings(rc, mint_acct))
     rep.findings.append(check_linked_wallets(rc, t))
     rep.findings.append(check_creator(rc, t))
     rep.findings.extend(check_top_holders(rc, t))

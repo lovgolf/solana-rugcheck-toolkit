@@ -1,7 +1,7 @@
 [project]
 name = "solana-rugcheck-toolkit"
-version = "0.1.0"
-description = "Read-only scam-sign scorer for Solana tokens using public DexScreener and RugCheck data"
+version = "0.2.0"
+description = "Read-only scam-sign scorer for Solana tokens: authorities, transfer fee, LP lock, holders, wash trading"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
