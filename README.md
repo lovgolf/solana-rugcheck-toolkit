@@ -2,6 +2,8 @@
 
 # solana-rugcheck-toolkit
 
+[![tests](https://github.com/lovgolf/solana-rugcheck-toolkit/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/lovgolf/solana-rugcheck-toolkit/actions/workflows/tests.yml) ![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+
 A small, **read-only** Python tool that scores a Solana token for common scam signs, using two public, key-less APIs
 ([DexScreener](https://docs.dexscreener.com/api/reference) and [RugCheck](https://api.rugcheck.xyz/swagger/index.html)).
 
